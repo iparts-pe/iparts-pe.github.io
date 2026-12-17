@@ -3,7 +3,7 @@
 :root{
   --fondo:#17191c; --hondo:#0e1012; --panel:#212529; --panel2:#2d3238; --linea:#3a4048;
   --texto:#eceef0; --suave:#a7afb8; --acento:#f2a33c; --sobre:#17191c;
-  --ft:"Red Hat Display"; --fb:"Red Hat Text"; --vel:.8; --cab:72px;
+  --ft:"Red Hat Display"; --fb:"Red Hat Text"; --vel:.8; --cab:76px;
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 [hidden]{display:none!important}
@@ -156,7 +156,10 @@ fieldset[disabled]{opacity:.45}
 .op{min-height:46px;padding:8px 18px;border-radius:12px;background:var(--panel2);font-weight:500;transition:background-color .25s,color .25s}
 .op:hover{background:var(--linea)}
 .op[aria-pressed=true]{background:var(--texto);color:var(--sobre)}
-#buscaModelo{max-width:320px;margin-bottom:14px}
+.barras{display:grid;grid-template-columns:1fr 1.500fr;gap:16px}
+.barras label{display:grid;gap:8px;font:600 1.250rem/1.200 var(--ft)}
+.barras select{min-height:60px;font:400 1.125rem var(--fb)}
+.cot-pasos #sinPrecios:empty{display:none}
 .fallas{border-top:1px solid var(--linea)}
 .falla{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:10px 4px;border-bottom:1px solid var(--linea);text-align:left;font-size:1.125rem}
 .falla::before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--suave);transition:.2s}
@@ -175,7 +178,13 @@ fieldset[disabled]{opacity:.45}
 .resumen li span:last-child{font-variant-numeric:tabular-nums}
 .resumen small,.resumen .guia{color:var(--suave);font-size:.9375rem;line-height:1.45}
 .resumen label{display:grid;gap:6px;font-weight:500}
-.modelos-seo h2{font-size:1.5rem;margin-bottom:18px}
+.modelos-seo details{border-block:1px solid var(--linea)}
+.modelos-seo summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;list-style:none;color:var(--suave)}
+.modelos-seo summary::-webkit-details-marker{display:none}
+.modelos-seo summary::after{content:"+";font:400 1.600rem/1 var(--ft);color:var(--acento)}
+.modelos-seo details[open] summary::after{content:"–"}
+.modelos-seo summary h2{font:500 1.0625rem/1.400 var(--fb);letter-spacing:0}
+.modelos-seo details>div{padding-bottom:26px}
 .modelos-seo h3{margin:18px 0 8px}
 .modelos-seo p{color:var(--suave);line-height:2}
 .modelos-seo a{margin-right:20px;white-space:nowrap}
@@ -261,6 +270,7 @@ footer{background:var(--hondo);padding:56px 0 100px}
 .wsp{position:fixed;right:20px;bottom:20px;z-index:50;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#1faa59;color:#fff;transition:background-color .25s}
 .wsp:hover{background:#18904a}
 .wsp svg{width:32px}
+body[data-page=cotizador] .wsp{display:none}
 .aviso-demo{padding:8px 20px;background:var(--texto);color:var(--sobre);font-size:.9375rem;line-height:1.35;text-align:center}
 .tostada{position:fixed;left:50%;bottom:96px;translate:-50% 0;z-index:90;padding:14px 20px;border-radius:12px;background:var(--texto);color:var(--sobre);font-weight:500;animation:aparecer .4s ease-out}
 
@@ -460,3 +470,28 @@ body.adm .prod[data-prod]:hover{outline:2px solid var(--acento);outline-offset:8
 .pieza{z-index:2}
 @media (max-width:860px){.wsp{transition:opacity .3s}.sin-globo .wsp{opacity:0;pointer-events:none}}
 @media (max-width:350px){.despiece{--u:.5px}.pieza span{font-size:.8125rem}}
+@media (max-width:860px){.barras{grid-template-columns:1fr;gap:18px}}
+
+/* ============ Moto de delivery en la barra superior ============ */
+.pista{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none;z-index:1;transition:opacity .35s}
+.pista.fuera,.pista.no{opacity:0}
+.moto{position:absolute;left:0;bottom:1px;will-change:transform}
+.moto svg{display:block;height:46px;width:auto;max-width:none;overflow:visible}
+.m-cuerpo{transform-origin:34px 90px;transition:transform calc(.28s/var(--vel)) ease-out}
+.anda .m-cuerpo{animation:vibra .28s ease-in-out infinite alternate}
+@keyframes vibra{to{transform:translateY(-2px)}}
+.moto.caballito svg{animation:caballito calc(.7s/var(--vel)) ease-in-out}
+.moto.caballito .m-cuerpo{transform:rotate(-20deg)}
+.moto.caballito .m-rueda:last-child{transform:translateY(-30px)!important}
+@keyframes caballito{50%{translate:0 -2px}}
+.m-caja{transition:opacity .2s}.sin-caja .m-caja{opacity:0}
+.humo{position:absolute;bottom:4px;left:50%;width:7px;height:7px;border-radius:50%;background:var(--suave);opacity:0}
+.m-letrero{position:absolute;left:calc(100% + 8px);top:50%;translate:0 -50%;padding:5px 12px;border-radius:10px;background:var(--texto);color:var(--sobre);font:600 .875rem/1.300 var(--fb);white-space:nowrap;opacity:0;scale:.85;transform-origin:left center;transition:opacity .25s,scale .25s}
+.m-letrero.izq{left:auto;right:calc(100% + 8px);transform-origin:right center}
+.m-letrero.on{opacity:1;scale:1}
+.paquete{position:fixed;left:-9px;top:-8px;z-index:70;width:18px;height:16px;border-radius:4px;background:linear-gradient(#f2a33c 30%,#c87a1c 30% 38%,#f2a33c 38%);pointer-events:none}
+#menu a{position:relative;z-index:2;transition:color .25s,transform calc(.26s/var(--vel)) cubic-bezier(.3,1.500,.5,1)}
+@media (min-width:861px){#menu a.salta{transform:translateY(-22px)}}
+@media (max-width:860px){.pista{bottom:-42px}.moto svg{height:40px}
+  .portada{padding-top:54px}main>.cab-pag,main>.contacto{padding-top:54px}}
+body.adm .pista{display:none}

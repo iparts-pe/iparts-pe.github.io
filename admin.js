@@ -59,7 +59,7 @@ function directo() {
   document.addEventListener("click", e => {
     if (!document.body.classList.contains("adm") || e.target.closest("#adm,dialog")) return;
     const t = campoT(e), p = e.target.closest("[data-prod]");
-    if (t) { if (t.closest("a,button")) { e.preventDefault(); e.stopPropagation(); t.focus(); } }
+    if (t) { if (t.closest("a,button,summary")) { e.preventDefault(); e.stopPropagation(); t.focus(); } }
     else if (p && !e.target.closest("[data-foto],[data-agregar]")) { e.preventDefault(); e.stopPropagation(); editarProducto(p.dataset.prod); }
   }, true);
   document.addEventListener("input", e => {
@@ -140,7 +140,7 @@ const V = {
       <label>Falla que vas a llenar<select id="selF">${fallas.map((x, i) => `<option value="${i}" ${i === falla ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
       ${f === undefined ? "" : `<div class="c2"><label>Nombre<input id="nomF" value="${esc(f)}"></label><div style="align-self:end;padding-bottom:12px"><button class="m r" data-a="delF">Eliminar falla</button></div></div>`}
       <button class="mas" data-a="addF">Agregar falla</button>
-      <h3>${f === undefined ? "Modelos" : `Precio de ${esc(f)} (S/)`}</h3><p class="nota">Casilla vacía = “A consultar”. Con Tab pasas al siguiente modelo.</p>
+      <h3>${f === undefined ? "Modelos" : `Precio de ${esc(f)} (S/)`}</h3><p class="nota">Casilla vacía = “A consultar”. También puedes escribir una palabra, como Diagnóstico. Con Tab pasas al siguiente modelo.</p>
       ${modelos.map((m, i) => `<div class="fp"><input data-mo="${i}" value="${esc(m.modelo)}" aria-label="Modelo"><input data-pr="${i}" inputmode="decimal" value="${esc(f === undefined ? "" : m.precios[f])}" placeholder="A consultar" aria-label="Precio de ${esc(m.modelo)}" ${f === undefined ? "disabled" : ""}><button class="m r" data-a="delM" data-i="${i}" aria-label="Eliminar ${esc(m.modelo)}">✕</button></div>`).join("")}
       <h3>Agregar modelo</h3><div class="c2"><label>Marca<input id="nMa" list="dlMa" value="${esc(modelos[0] ? modelos[0].marca : "Apple")}"></label><label>Modelo<input id="nMo" placeholder="iPhone 18 Pro"></label></div>
       <datalist id="dlMa">${[...new Set(modelos.map(m => m.marca))].map(x => `<option value="${esc(x)}">`).join("")}</datalist><button class="mas" data-a="addM">Agregar modelo</button>`;
@@ -174,6 +174,7 @@ const V = {
     return `<div class="c2"><label>Color de acento<input type="color" data-c="color_acento" value="${esc(c.color_acento)}"></label><label>Color de fondo<input type="color" data-c="color_fondo" value="${esc(c.color_fondo)}"></label></div>
       <p class="nota">Usa un fondo oscuro: los textos de la web son claros.</p>
       <label>Fuente de títulos<select data-c="fuente">${FUENTES.map(f => `<option ${f === c.fuente ? "selected" : ""}>${f}</option>`).join("")}</select></label>
+      <label class="ck"><input type="checkbox" data-mt ${si(c.moto) ? "checked" : ""}> Moto de delivery en la barra superior</label>
       <label>Velocidad de las transiciones: <output id="oV">${esc(c.velocidad)}</output><input type="range" min="0.5" max="1.5" step="0.1" data-c="velocidad" value="${esc(c.velocidad)}"></label><p class="nota">Menos = más lento. La tuya es 0.8.</p>
       <button class="mas" data-a="resetD">Volver al diseño original</button>`;
   },
@@ -198,8 +199,9 @@ let tp; const luego = () => { clearTimeout(tp); tp = setTimeout(IP.pintar, 250);
 K.addEventListener("input", e => {
   const t = e.target, d = t.dataset, P = IP.D.precios;
   if (d.c) { IP.D.config[d.c] = t.value; if ($("oV")) $("oV").textContent = IP.D.config.velocidad; if (d.c === "seo_descripcion" && $("nD")) { $("nD").textContent = t.value.length; $("sD").textContent = t.value; } if (d.c === "seo_t_inicio" && $("sT")) $("sT").textContent = t.value; }
+  else if ("mt" in d) IP.D.config.moto = t.checked ? "SI" : "NO";
   else if ("mp" in d) IP.D.config.mostrar_precio = t.checked ? "SI" : "NO";
-  else if (d.pr !== undefined) { const v = t.value.trim(), n = num(v); P.modelos[+d.pr].precios[P.fallas[falla]] = v === "" ? "" : n === null ? v : n; t.style.borderColor = v && n === null ? "#c0392b" : ""; }
+  else if (d.pr !== undefined) { const v = t.value.trim(), n = num(v); P.modelos[+d.pr].precios[P.fallas[falla]] = v === "" ? "" : n === null ? v : n; t.style.borderColor = v && n === null && !/[a-záéíóúñ]{3}/i.test(v) ? "#c0392b" : ""; }
   else if (d.mo !== undefined) P.modelos[+d.mo].modelo = t.value;
   else if (d.p !== undefined) { const p = IP.D.productos[+d.p]; p[d.k] = t.type === "checkbox" ? t.checked : d.k === "stock" ? Math.max(0, Math.floor(num(t.value) || 0)) : d.k === "precio" || d.k === "antes" ? (num(t.value) ?? t.value.trim()) : t.value; if (d.k === "nombre" || d.k === "marca") t.closest("details").querySelector("summary span").textContent = (p.marca + " " + p.nombre).trim(); }
   else if (d.secI !== undefined) { const S = IP.lista(IP.D.config.secciones); S[+d.secI] = (t.checked ? "" : "-") + S[+d.secI].replace("-", ""); IP.D.config.secciones = S.join(", "); }

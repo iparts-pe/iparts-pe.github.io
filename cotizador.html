@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fuentes" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="estilos.css?v=12">
+<link rel="stylesheet" href="estilos.css?v=17">
 </head>
 <body data-page="cotizador">
 <div class="aviso-demo" id="avisoDemo" hidden>Vista previa: precios y stock de ejemplo</div>
@@ -42,13 +42,13 @@
 <section class="ancho cab-pag"><h1 data-t="cot_titulo">Cotiza tu reparación</h1><p data-t="cot_texto">Marca, modelo y falla. Puedes elegir más de una reparación.</p></section>
 <section class="ancho cotizador" aria-label="Cotizador">
   <div class="cot-pasos">
-    <fieldset><legend>1. Marca</legend><div class="opciones" id="cMarcas"></div></fieldset>
-    <fieldset id="fsModelo"><legend>2. Modelo</legend><input type="search" id="buscaModelo" placeholder="Buscar modelo" aria-label="Buscar modelo" autocomplete="off"><div class="opciones" id="cModelos"></div></fieldset>
-    <fieldset id="fsFalla"><legend>3. ¿Qué falla?</legend><div class="fallas" id="cFallas"></div></fieldset>
+    <div id="sinPrecios"></div>
+    <div class="barras" id="barras"><label>Marca<select id="cMarca"></select></label><label>Modelo<select id="cModelo"><option value="">Elige tu modelo</option></select></label></div>
+    <fieldset id="fsFalla" hidden><legend>¿Qué falla?</legend><div class="fallas" id="cFallas"></div></fieldset>
   </div>
   <aside class="resumen-caja"><svg class="cara mascota" data-pose="normal" data-id="m4" data-brazos viewBox="-2 -4 104 120" aria-hidden="true"><defs><linearGradient id="m4m" x1="0" x2="1"><stop offset="0" stop-color="#aab2bb"/><stop offset=".18" stop-color="#f4f6f8"/><stop offset=".82" stop-color="#d5dade"/><stop offset="1" stop-color="#8f98a2"/></linearGradient><linearGradient id="m4s" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="rgb(255,198,112)"/><stop offset="1" stop-color="rgb(242,163,60)"/></linearGradient><clipPath id="m4c"><rect x="26.500" y="4.500" width="47" height="95" rx="10.500"/></clipPath></defs><g transform="translate(0 0.00)"><g fill="#aab2bb"><rect x="35" y="101" width="6" height="10" rx="3"/><rect x="59" y="101" width="6" height="10" rx="3"/></g><g fill="#e6eaed"><rect x="30.500" y="108" width="13" height="6.500" rx="3.200"/><rect x="56.500" y="108" width="13" height="6.500" rx="3.200"/></g></g><g transform="translate(50 104.00) rotate(0.00) scale(1.00 1.00) translate(-50 -104)"><g transform="translate(23 64) rotate(-30.00)"><path d="M0 0Q-9 3 -15 0" fill="none" stroke="#aab2bb" stroke-width="5" stroke-linecap="round"/><circle cx="-16" cy="-.5" r="4.200" fill="#e6eaed"/></g><g transform="translate(77 64) rotate(30.00)"><path d="M0 0Q9 3 15 0" fill="none" stroke="#aab2bb" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="-.5" r="4.200" fill="#e6eaed"/></g><g transform="translate(50 0) scale(1.00 1) translate(-50 0)"><g fill="#8f98a2"><rect x="19.700" y="25" width="4" height="9" rx="1.500"/><rect x="19.700" y="37" width="4" height="9" rx="1.500"/><rect x="76.300" y="30" width="4" height="14" rx="1.500"/></g><rect x="21.500" y="0" width="57" height="104" rx="15" fill="url(#m4m)"/><rect x="24" y="2.300" width="52" height="99.400" rx="13" fill="#0c0d0f"/><rect x="26.500" y="4.500" width="47" height="95" rx="10.500" fill="url(#m4s)"/><g clip-path="url(#m4c)"><path d="M26 4H52L30 60H26z" fill="#fff" opacity="0.16"/></g><rect x="41.500" y="8.500" width="17" height="5.400" rx="2.700" fill="#0c0d0f"/><circle cx="55.300" cy="11.200" r="1.100" fill="#3c4b5c"/><rect x="42" y="94" width="16" height="1.900" rx="1" fill="#2b2017" opacity=".55"/><g fill="#ee6f57" opacity="0.55"><ellipse cx="31.80" cy="59.500" rx="4.300" ry="2.700"/><ellipse cx="68.20" cy="59.500" rx="4.300" ry="2.700"/></g><ellipse cx="39.00" cy="48.500" rx="5.900" ry="7.40" fill="rgb(43,32,23)"/><circle cx="37.10" cy="45.69" r="2.20" fill="#fff"/><circle cx="41.00" cy="51.46" r="1.100" fill="#fff" opacity=".85"/><ellipse cx="61.00" cy="48.500" rx="5.900" ry="7.40" fill="rgb(43,32,23)"/><circle cx="59.10" cy="45.69" r="2.20" fill="#fff"/><circle cx="63.00" cy="51.46" r="1.100" fill="#fff" opacity=".85"/><path d="M44.50 59.20Q50.00 67.20 55.50 59.20" fill="none" stroke="rgb(43,32,23)" stroke-width="3.200" stroke-linecap="round"/></g></g></svg><div class="resumen" id="resumen" aria-live="polite"></div></aside>
 </section>
-<section class="ancho modelos-seo"><h2 data-t="modelos_titulo">Modelos que reparamos</h2><div id="listaModelos"></div></section>
+<section class="ancho modelos-seo" id="modelosSeo"><details><summary><h2 data-t="modelos_titulo">Modelos que reparamos</h2></summary><div id="listaModelos"></div></details></section>
 </main>
 
 <footer><div class="ancho pie">
@@ -65,6 +65,6 @@
   <div id="pedidoLista"></div>
 </dialog>
 
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=17" defer></script>
 </body>
 </html>

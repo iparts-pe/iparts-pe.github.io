@@ -9,7 +9,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzz01lBh4G0fu12EhxTXdc8
 const DEF = {
  "config": {
   "marca": "iParts.pe",
-  "whatsapp": "",
+  "whatsapp": "51946526968",
   "correo": "",
   "horario": "",
   "instagram": "",
@@ -72,7 +72,8 @@ const DEF = {
   "seo_t_tienda": "Cargadores, cables y accesorios para iPhone y Samsung en Lima | iParts.pe",
   "seo_d_tienda": "Catálogo de cargadores rápidos, cables, baterías externas y repuestos para iPhone y Galaxy. Filtra por tu modelo, revisa el stock y pide por WhatsApp.",
   "seo_t_contacto": "Contacto y atención a domicilio en Lima | iParts.pe",
-  "seo_d_contacto": "Escríbenos por WhatsApp para reparar tu iPhone o Galaxy a domicilio en Surco, La Molina, San Borja, San Miguel, San Isidro y Miraflores."
+  "seo_d_contacto": "Escríbenos por WhatsApp para reparar tu iPhone o Galaxy a domicilio en Surco, La Molina, San Borja, San Miguel, San Isidro y Miraflores.",
+  "moto": "SI"
  },
  "faq": [
   {
@@ -248,6 +249,66 @@ const historiaDe = f => { const s = slug(f); return /pantalla|vidrio|display/.te
 const mascotas = new Map();
 const gesto = (sel, sec, sigue) => $$(sel).forEach(x => { if (!mascotas.has(x)) mascotas.set(x, mascota(x)); mascotas.get(x)(sec, sigue); });
 
+/* ---------- moto de delivery: pasea por la barra superior, entre el logo y "Pedido" ---------- */
+const dibujoMoto = v => `<g class="m-cuerpo">
+  <path d="M30 78C30 62 44 58 60 60H74L84 78H104L114 44" fill="none" stroke="#8a939d" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(78 78) rotate(-3) scale(.66) translate(-50 -104)">${cel({ ...v }, "ambar", { id: "mt" })}</g>
+  <g transform="translate(78 78) rotate(-3) scale(.66) translate(-50 -104)"><path d="M18.500 17C17-9 33-16 50-16S83-9 81.500 17Z" fill="#f4f6f8" stroke="#8a939d" stroke-width="2"/><path d="M45-16h10V17H45z" fill="#e5484d"/><path d="M17 15H88q3 0 3 3.500T88 22H17z" fill="#3a4048"/></g>
+  <path d="M18 80C16 62 30 56 46 58H62Q70 58 72 66L75 76H100L110 50 122 54 116 84Q115 90 108 90H36Q20 92 18 80Z" fill="#f4f6f8"/><path d="M22 80C21 68 32 62 46 64H60Q66 64 67.500 70L70 80Z" fill="#e5484d"/><path d="M75 80H103V86H75z" fill="#aab2bb"/>
+  <path d="M112 52 106 34 98 31" fill="none" stroke="#59616b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 54Q99 44 101 34" fill="none" stroke="#e6eaed" stroke-width="5.500" stroke-linecap="round"/><circle cx="101.500" cy="33" r="4.600" fill="#fff"/>
+  <path d="M116 46q10 1 9 10l-10-2z" fill="#ffd98a"/>
+  <g class="m-caja"><rect x="2" y="20" width="46" height="38" rx="6" fill="#f2a33c"/><path d="M2 32h46" stroke="#c87a1c" stroke-width="2.500"/><path d="M27 34 18 47h6l-2 9 9-13h-6z" fill="#fff"/><path d="M12 58h28v4H12z" fill="#59616b"/></g></g>
+  <g class="m-rueda" style="transform-origin:34px 90px"><circle cx="34" cy="90" r="12" fill="#0d0e10" stroke="#8a939d" stroke-width="5"/><path d="M34 81v18M25 90h18" stroke="#59616b" stroke-width="2.500"/></g><g class="m-rueda" style="transform-origin:112px 90px"><circle cx="112" cy="90" r="12" fill="#0d0e10" stroke="#8a939d" stroke-width="5"/><path d="M112 81v18M103 90h18" stroke="#59616b" stroke-width="2.500"/></g>`;
+function iniciarMoto() {
+  const cab = $("cabecera"), esp = ms => new Promise(r => setTimeout(r, ms)), azar = (a, b) => a + Math.random() * (b - a);
+  const pista = document.createElement("div"); pista.className = "pista"; pista.setAttribute("aria-hidden", "true");
+  pista.innerHTML = `<div class="moto"><span class="m-letrero"></span><svg viewBox="-2 -10 130 114">${dibujoMoto({})}</svg><i class="humo"></i><i class="humo"></i></div>`; cab.append(pista);
+  const el = pista.firstChild, svg = el.querySelector("svg"), letrero = el.querySelector(".m-letrero"), ruedas = el.querySelectorAll(".m-rueda"), enlaces = $$("#menu a"), ped = document.querySelector(".pedido-btn");
+  let x = 0, mira = 1, giro = 0;
+  const chica = () => innerWidth <= 860, ancho = () => svg.getBoundingClientRect().width || 57;
+  const fin = e => e.getBoundingClientRect();
+  const zona = () => { const L = fin(cab.querySelector(".logo")), P = fin(ped); return chica() ? { a: L.left, b: P.left - ancho() * .2, pedido: P.left + P.width / 2 - ancho() * .8 } : { a: L.right + 12, b: Math.max(L.right + 12, fin(enlaces[0]).left - ancho() - 24), pedido: P.left - ancho() - 4 }; };
+  const pon = () => {
+    el.style.transform = `translateX(${x.toFixed(1)}px)`; svg.style.transform = `scaleX(${mira})`;
+    ruedas.forEach(r => r.style.transform = `rotate(${giro.toFixed(0)}deg)`);
+    if (!chica()) enlaces.forEach(a => { const r = a.getBoundingClientRect(); a.classList.toggle("salta", x + ancho() > r.left - 6 && x < r.right + 6); });   // los enlaces se hacen a un lado
+  };
+  const va = (hasta, v = 120) => new Promise(ok => {
+    const de = x, d = hasta - de; if (Math.abs(d) < 4) return ok(); mira = d > 0 ? 1 : -1; el.classList.add("anda");
+    const t = Math.max(500, Math.abs(d) / (v * vel() / .8) * 1000), t0 = performance.now();
+    const paso = n => { const u = Math.min(1, Math.max(0, (n - t0) / t)), s = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, nx = de + d * s; giro += (nx - x) * mira * 5; x = nx; pon(); u < 1 ? requestAnimationFrame(paso) : (el.classList.remove("anda"), ok()); };
+    requestAnimationFrame(paso);
+  });
+  const cara = p => { const g = el.querySelector(".m-cuerpo"); if (g) g.outerHTML = dibujoMoto(p).split('<g class="m-rueda"')[0]; };
+  const dice = async (txt, ms) => { letrero.textContent = txt; const z = zona(), cabe = letrero.offsetWidth + 14; if (!chica() && Math.max(x - z.a, z.b - x) < cabe) return; const der = chica() ? x < innerWidth / 2 - 40 : x - z.a < z.b + ancho() - x; letrero.classList.toggle("izq", !der); letrero.classList.add("on"); await esp(ms); letrero.classList.remove("on"); await esp(250); };
+  const truco = async () => { el.classList.add("caballito"); await esp(700 / vel()); el.classList.remove("caballito"); await esp(250); };
+  const entrega = async () => {
+    await va(zona().pedido, 150); mira = 1; pon(); cara({ r: 0 }); const c = el.querySelector(".m-caja").getBoundingClientRect(), P = fin(ped), q = document.createElement("i"); q.className = "paquete"; document.body.append(q);
+    const a = [c.left + c.width / 2, c.top + c.height / 2], b = [P.right - 24, P.top + P.height / 2]; el.classList.add("sin-caja");
+    await q.animate([{ transform: `translate(${a[0]}px,${a[1]}px)` }, { transform: `translate(${(a[0] + b[0]) / 2}px,${Math.max(4, Math.min(a[1], b[1]) - 22)}px) rotate(120deg)`, easing: "ease-in" }, { transform: `translate(${b[0]}px,${b[1]}px) rotate(220deg) scale(.5)` }], { duration: 620 / vel(), easing: "ease-out" }).finished.catch(() => {});
+    q.remove(); ped.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }], { duration: 480 / vel() });
+    await esp(700); const z = zona(); await va(azar(z.a, (z.a + z.b) / 2), 150); el.classList.remove("sin-caja"); cara({});
+  };
+  const libre = () => !document.hidden && !document.body.classList.contains("adm") && !$("menu").classList.contains("on") && !document.querySelector("dialog[open]") && si(D.config.moto) && (!chica() || scrollY < 30);
+  addEventListener("scroll", () => pista.classList.toggle("fuera", chica() && scrollY > 30), { passive: true });
+  addEventListener("resize", () => { const z = zona(); x = Math.min(Math.max(x, z.a), z.b); pon(); });
+  x = zona().a; pon(); pista.classList.toggle("no", !si(D.config.moto)); if (reduce) return;
+  (async () => {
+    let n = 0; x = -80; pon(); await esp(2600);
+    for (;;) {
+      pista.classList.toggle("no", !si(D.config.moto) || document.body.classList.contains("adm"));
+      if (!libre()) { await esp(900); continue; }
+      const z = zona(), ds = distritos(), que = n % 4 === 1 ? "entrega" : n % 4 === 3 && Math.random() < .6 ? "truco" : "pasea"; n++;
+      if (que === "entrega") await entrega();
+      else {
+        await va(azar(z.a, z.b)); if (que === "truco") await truco();
+        if (Math.random() < .75 || n === 1) await dice(ds.length && n > 1 ? "Delivery a " + ds[Math.floor(Math.random() * ds.length)] : "Delivery a tu casa", 2300);
+      }
+      await esp(azar(1200, 4200));
+    }
+  })();
+}
+
 /* ---------- datos ---------- */
 let D, estado;   // estado: demo | ok | cargando | error
 let versiones = {};
@@ -256,6 +317,8 @@ const VACIO = () => ({ config: {}, precios: { fallas: [], modelos: [] }, product
 function normalizar(d) {
   const n = { ...VACIO(), ...copia(d) };
   n.config = { ...DEF.config, ...n.config };
+  // El número de la hoja manda; si está vacío se usa el de la web. Con 9 dígitos se agrega el 51
+  const w = String(n.config.whatsapp || "").replace(/\D/g, "") || DEF.config.whatsapp; n.config.whatsapp = /^9\d{8}$/.test(w) ? "51" + w : w;
   n.precios.modelos.forEach(m => m.mostrar = si(m.mostrar));
   const usados = {};
   n.productos.forEach(p => {
@@ -401,40 +464,42 @@ const aviso = que => estado === "cargando" ? `<div class="vacio"><p>Cargando ${q
 /* ---------- cotizador ---------- */
 const Q = { marca: "", modelo: "", fallas: new Set(), distrito: ss.get("ip_distrito") || "" };
 const params = new URLSearchParams(location.search);
-let pideModelo = params.get("m") || "", pideFalla = params.get("f") || "";
+let pideModelo = params.get("m") || miModelo.get(), pideFalla = params.get("f") || "";
 const precioDe = (m, f) => m ? num(m.precios[f]) : null;
+// Si en lugar de un número escribes una palabra (por ejemplo, Diagnóstico), el cliente ve esa palabra
+const sinPrecio = (m, f) => { const v = String((m && m.precios[f]) ?? "").trim(); return !/[a-záéíóúñ]{3}/i.test(v) ? "A consultar" : /^diagn[oó]stico$/i.test(v) ? "Diagnóstico" : (v === v.toUpperCase() ? v[0] + v.slice(1).toLowerCase() : v[0].toUpperCase() + v.slice(1)).slice(0, 28); };
 function pintarCotizador() {
   if (!modelosVis().length) {
-    $("cMarcas").innerHTML = aviso("los precios") || `<div class="vacio"><p>Estamos actualizando la lista de precios. Escríbenos y te cotizamos al momento.</p></div>`;
-    $("fsModelo").hidden = $("fsFalla").hidden = true; $("listaModelos").innerHTML = "";
+    $("sinPrecios").innerHTML = aviso("los precios") || `<div class="vacio"><p>Estamos actualizando la lista de precios. Escríbenos y te cotizamos al momento.</p></div>`;
+    $("barras").hidden = $("fsFalla").hidden = $("modelosSeo").hidden = true;
     $("resumen").innerHTML = `<h2>¿Tienes apuro?</h2><p class="guia">Dinos tu modelo y la falla por WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="${esc(enlaceWsp("Hola, quiero cotizar una reparación."))}">Escribir por WhatsApp</a>`;
     return;
   }
-  $("fsModelo").hidden = $("fsFalla").hidden = false;
+  $("barras").hidden = $("modelosSeo").hidden = false; $("sinPrecios").innerHTML = "";
   const elegido = buscarModelo(pideModelo || (Q.modelo ? slug(Q.modelo) : ""));
   if (pideModelo) pideModelo = "";
   if (elegido) { Q.marca = elegido.marca; Q.modelo = elegido.modelo; } else Q.modelo = "";
   if (!marcas().includes(Q.marca)) Q.marca = marcas()[0];
   if (pideFalla) { const f = D.precios.fallas.find(x => slug(x) === pideFalla); if (f) Q.fallas.add(f); pideFalla = ""; }
   [...Q.fallas].forEach(f => D.precios.fallas.includes(f) || Q.fallas.delete(f));
-  $("cMarcas").innerHTML = marcas().map(b => `<button type="button" class="op" data-marca="${esc(b)}" aria-pressed="${b === Q.marca}">${esc(b)}</button>`).join("");
+  $("cMarca").innerHTML = marcas().map(b => `<option>${esc(b)}</option>`).join(""); $("cMarca").value = Q.marca;
   pintarModelos(); pintarFallas(); pintarResumen();
   $("listaModelos").innerHTML = marcas().map(b => `<h3>${esc(b)}</h3><p>${modelosVis().filter(m => m.marca === b).map(m => `<a href="cotizador.html?m=${slug(m.modelo)}">${esc(m.modelo)}</a>`).join(" ")}</p>`).join("");
 }
 function pintarModelos() {
-  const b = slug($("buscaModelo").value), L = modelosVis().filter(m => m.marca === Q.marca && slug(m.modelo).includes(b));
-  $("cModelos").innerHTML = L.map(m => `<button type="button" class="op" data-modelo="${esc(m.modelo)}" aria-pressed="${m.modelo === Q.modelo}">${esc(m.modelo)}</button>`).join("") || `<p class="conteo">No encontramos ese modelo. <a class="enlace" target="_blank" rel="noopener" href="${esc(enlaceWsp(`Hola, ¿reparan el modelo ${$("buscaModelo").value}?`))}">Pregúntanos por WhatsApp</a></p>`;
+  $("cModelo").innerHTML = `<option value="">Elige tu modelo</option>` + modelosVis().filter(m => m.marca === Q.marca).map(m => `<option>${esc(m.modelo)}</option>`).join(""); $("cModelo").value = Q.modelo;
+  $("fsFalla").hidden = !Q.modelo;
 }
 function pintarFallas() {
   const m = modelosVis().find(x => x.modelo === Q.modelo);
-  $("cFallas").innerHTML = D.precios.fallas.map(f => { const p = precioDe(m, f); return `<button type="button" class="falla" data-falla="${esc(f)}" aria-pressed="${Q.fallas.has(f)}"><span>${esc(f)}</span>${m ? (verPrecio() && p !== null ? `<b>${soles(p)}</b>` : `<b class="sin">A consultar</b>`) : ""}</button>`; }).join("");
+  $("cFallas").innerHTML = D.precios.fallas.map(f => { const p = precioDe(m, f); return `<button type="button" class="falla" data-falla="${esc(f)}" aria-pressed="${Q.fallas.has(f)}"><span>${esc(f)}</span>${m ? (verPrecio() && p !== null ? `<b>${soles(p)}</b>` : `<b class="sin">${verPrecio() ? esc(sinPrecio(m, f)) : "A consultar"}</b>`) : ""}</button>`; }).join("");
 }
 function pintarResumen() {
   const m = modelosVis().find(x => x.modelo === Q.modelo), F = [...Q.fallas], foco = document.activeElement && document.activeElement.id;
   const ps = F.map(f => precioDe(m, f)), tot = ps.reduce((s, p) => s + (p || 0), 0), falta = ps.includes(null), listo = m && F.length;
   const total = !verPrecio() ? `<div class="total txt">Te damos el precio por WhatsApp</div>` : !tot ? `<div class="total txt">Precio a consultar</div>` : `<div class="total">${soles(tot)}</div>${falta ? `<small>Más lo que requiere revisión</small>` : ""}`;
   $("resumen").innerHTML = !listo ? `<h2>${m ? esc(m.modelo) : "Tu cotización"}</h2>${F.length ? `<ul>${F.map(f => `<li><span>${esc(f)}</span></li>`).join("")}</ul>` : ""}<p class="guia">${m ? "Marca una o más fallas para ver el precio." : "Elige tu modelo para ver el precio."}</p><button class="btn" disabled>${esc(D.config.b_enviar)}</button>`
-    : `<h2>${esc(m.modelo)}</h2><ul>${F.map((f, i) => `<li><span>${esc(f)}</span><span>${!verPrecio() ? "" : ps[i] === null ? "A consultar" : soles(ps[i])}</span></li>`).join("")}</ul>${total}
+    : `<h2>${esc(m.modelo)}</h2><ul>${F.map((f, i) => `<li><span>${esc(f)}</span><span>${!verPrecio() ? "" : ps[i] === null ? esc(sinPrecio(m, f)) : soles(ps[i])}</span></li>`).join("")}</ul>${total}
       <label>Distrito<select id="qDistrito">${opDistritos()}</select></label>${Q.distrito === "Otro distrito" ? `<small>Te confirmamos por WhatsApp si llegamos a tu zona.</small>` : ""}
       <button type="button" class="btn" id="qEnviar">${esc(D.config.b_enviar)}</button><small>${esc(D.config.cot_nota)}</small>`;
   if ($("qDistrito")) { $("qDistrito").value = Q.distrito; if ($("qDistrito").selectedIndex < 0) $("qDistrito").value = Q.distrito = ""; }
@@ -577,8 +642,6 @@ document.addEventListener("click", e => {
   else if ("enviarPedido" in d) enviarPedido();
   else if ("cerrar" in d) b.closest("dialog").close();
   else if (d.cat) { cat = d.cat; urlFiltros(); $$("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b)); fundido($("productos"), pintarProductos); }
-  else if (d.marca) { if (d.marca !== Q.marca) { Q.marca = d.marca; Q.modelo = ""; $("buscaModelo").value = ""; $$("[data-marca]").forEach(x => x.setAttribute("aria-pressed", x === b)); fundido($("cModelos"), pintarModelos); pintarFallas(); pintarResumen(); } }
-  else if (d.modelo) { Q.modelo = d.modelo; miModelo.set(slug(d.modelo)); $$("[data-modelo]").forEach(x => x.setAttribute("aria-pressed", x === b)); fundido($("cFallas"), pintarFallas); pintarResumen(); if (innerWidth < 860) $("fsFalla").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
   else if (d.falla) { if (Q.fallas.has(d.falla)) Q.fallas.delete(d.falla); else { Q.fallas.add(d.falla); Q.ultima = d.falla; Q.nueva = true; Q.animo = ""; } b.setAttribute("aria-pressed", Q.fallas.has(d.falla)); pintarResumen(); }
   else if (b.id === "qEnviar") enviarCotizacion();
 });
@@ -592,7 +655,14 @@ document.addEventListener("change", e => {
   if (t.id === "qDistrito" || t.id === "pDistrito") { Q.distrito = t.value; ss.set("ip_distrito", t.value); if (t.id === "qDistrito") pintarResumen(); }
 });
 const urlFiltros = () => { const u = new URLSearchParams(); if (fModelo) u.set("m", fModelo); if (fMarca) u.set("marca", fMarca); if (cat !== "Todo") u.set("c", slug(cat)); history.replaceState(null, "", location.pathname + (u.size ? "?" + u : "")); };
-if ($("buscaModelo")) $("buscaModelo").oninput = pintarModelos;
+if ($("cMarca")) {
+  $("cMarca").onchange = e => { Q.marca = e.target.value; Q.modelo = ""; pintarModelos(); pintarResumen(); };
+  $("cModelo").onchange = e => {
+    const antes = Q.modelo; Q.modelo = e.target.value; miModelo.set(slug(Q.modelo));
+    if (!antes || !Q.modelo) { pintarModelos(); pintarFallas(); if (Q.modelo) $("fsFalla").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480 / vel(), easing: "ease-out" }); } else fundido($("cFallas"), pintarFallas);
+    pintarResumen();
+  };
+}
 if ($("fBusca")) $("fBusca").oninput = pintarProductos;
 let desde = 0;
 $$(".pieza").forEach(a => {
@@ -651,4 +721,5 @@ gesto("#cabecera .cara", "vida", "vida"); gesto(".historia", "historia", "histor
 $$(".logo").forEach(a => a.addEventListener("pointerenter", () => { const c = a.querySelector(".cara"); c.closest("#cabecera") ? gesto("#cabecera .cara", "festeja", "vida") : gesto("footer .cara", "festeja"); }));
 if (location.hash === "#admin" || ss.get("ip_adm")) abrirPanel();
 actualizar();
+iniciarMoto();
 }
