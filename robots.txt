@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://iparts-pe.github.io/sitemap.xml
