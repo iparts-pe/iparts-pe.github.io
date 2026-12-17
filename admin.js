@@ -174,6 +174,7 @@ const V = {
     return `<div class="c2"><label>Color de acento<input type="color" data-c="color_acento" value="${esc(c.color_acento)}"></label><label>Color de fondo<input type="color" data-c="color_fondo" value="${esc(c.color_fondo)}"></label></div>
       <p class="nota">Usa un fondo oscuro: los textos de la web son claros.</p>
       <label>Fuente de títulos<select data-c="fuente">${FUENTES.map(f => `<option ${f === c.fuente ? "selected" : ""}>${f}</option>`).join("")}</select></label>
+      <label class="ck"><input type="checkbox" data-an ${si(c.animaciones) ? "checked" : ""}> Mostrar las animaciones siempre, aunque el equipo del cliente tenga apagados los efectos de Windows</label>
       <label class="ck"><input type="checkbox" data-mt ${si(c.moto) ? "checked" : ""}> Moto de delivery en la barra superior</label>
       <label>Velocidad de las transiciones: <output id="oV">${esc(c.velocidad)}</output><input type="range" min="0.5" max="1.5" step="0.1" data-c="velocidad" value="${esc(c.velocidad)}"></label><p class="nota">Menos = más lento. La tuya es 0.8.</p>
       <button class="mas" data-a="resetD">Volver al diseño original</button>`;
@@ -200,6 +201,7 @@ K.addEventListener("input", e => {
   const t = e.target, d = t.dataset, P = IP.D.precios;
   if (d.c) { IP.D.config[d.c] = t.value; if ($("oV")) $("oV").textContent = IP.D.config.velocidad; if (d.c === "seo_descripcion" && $("nD")) { $("nD").textContent = t.value.length; $("sD").textContent = t.value; } if (d.c === "seo_t_inicio" && $("sT")) $("sT").textContent = t.value; }
   else if ("mt" in d) IP.D.config.moto = t.checked ? "SI" : "NO";
+  else if ("an" in d) IP.D.config.animaciones = t.checked ? "SI" : "NO";
   else if ("mp" in d) IP.D.config.mostrar_precio = t.checked ? "SI" : "NO";
   else if (d.pr !== undefined) { const v = t.value.trim(), n = num(v); P.modelos[+d.pr].precios[P.fallas[falla]] = v === "" ? "" : n === null ? v : n; t.style.borderColor = v && n === null && !/[a-záéíóúñ]{3}/i.test(v) ? "#c0392b" : ""; }
   else if (d.mo !== undefined) P.modelos[+d.mo].modelo = t.value;

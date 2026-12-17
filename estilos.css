@@ -98,7 +98,18 @@ select{appearance:none;padding-right:44px;background:var(--hondo) url("data:imag
 .pieza b{font:600 1.25rem/1.25 var(--ft);font-variant-numeric:tabular-nums}
 .pieza:hover span,.pieza:focus-visible span{color:var(--texto)}
 .pieza:hover::after,.pieza:focus-visible::after{background:var(--acento)}
-.anima .pieza{animation:aparecer calc(.8s/var(--vel)) ease-out calc(2s/var(--vel)) both}
+.anima .pieza{animation:aparecer calc(.8s/var(--vel)) ease-out calc(2s/var(--vel)) both,var(--flota)}
+/* Flotar: cada pieza sube y baja unos milímetros a su propio ritmo; su etiqueta la acompaña */
+.despiece{--flota:none}
+.anima :is(.capa,.pieza){--flota:flota calc(var(--seg)/var(--vel)) cubic-bezier(.37,0,.63,1) calc(2.2s/var(--vel)) infinite alternate}
+.anima .capa{animation:var(--flota)}
+:is(.capa.pantalla,.pieza[data-ver=pantalla]){--alto:13;--giro:.7deg;--seg:2.3s}
+:is(.capa.bateria,.pieza[data-ver=bateria]){--alto:9;--giro:-1.1deg;--seg:1.9s}
+:is(.capa.marco,.pieza[data-ver=camara],.pieza[data-ver=puerto]){--alto:-8;--giro:-.5deg;--seg:2.7s}
+:is(.capa.tapa,.pieza[data-ver=tapa]){--alto:-12;--giro:.7deg;--seg:2.1s}
+@keyframes flota{to{translate:var(--mx,0px) var(--my,0px) var(--mz,0px);rotate:var(--mr,0deg)}}
+.capa{--mz:calc(var(--alto)*var(--u));--mr:var(--giro)}
+.pieza{--my:calc(var(--alto)*-.866*var(--u))}
 @keyframes aparecer{from{opacity:0}}
 
 /* Pasos */
@@ -309,11 +320,11 @@ body[data-page=cotizador] .wsp{display:none}
   .selector{width:100%}.filtros{gap:14px}.filtros .selector{flex:1 1 calc(50% - 7px)}.filtros select,.filtros input[type=search]{padding-inline:12px!important;font-size:1rem!important}.filtros select{padding-right:30px!important;background-position:right 11px center}.baja{left:10px;top:10px}.marcas a{font-size:1.250rem}
 }
 /* "Reducir movimiento": quedan los fundidos, sin desplazamientos */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .despiece.anima{animation:none}.anima .pieza{animation-delay:.2s}
-  .capa{transition:none}
-}
+html.quieto{scroll-behavior:auto}
+.quieto .despiece.anima{animation:none}
+.quieto .capa{transition:none}
+#movBtn{padding:5px 0;border:0;background:none;color:var(--suave);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#movBtn:hover{color:var(--texto)}
 
 /* ============ Panel de administrador ============ */
 #login{width:min(400px,100% - 32px);margin:auto;border-radius:24px;padding:30px}
@@ -422,8 +433,8 @@ body.adm .prod[data-prod]:hover{outline:2px solid var(--acento);outline-offset:8
 .onda{position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;box-shadow:0 0 0 calc(3*var(--u)) color-mix(in srgb,var(--luz,#3fbf74) 60%,#fff),0 0 calc(34*var(--u)) calc(8*var(--u)) var(--luz,#3fbf74)}
 [data-activa=bateria] .nivel{animation:cargar calc(.8s/var(--vel)) cubic-bezier(.5,.1,.3,1) both}
 [data-activa=bateria] .rayo{animation:rayo calc(.8s/var(--vel)) ease-in-out both}
-[data-activa=bateria] .onda{animation:destello calc(.7s/var(--vel)) ease-out calc(.68s/var(--vel)) both}
-[data-activa=bateria] .capa.bateria{animation:aro calc(.8s/var(--vel)) linear both}
+[data-activa=bateria] .bateria .onda{animation:destello calc(.7s/var(--vel)) ease-out calc(.68s/var(--vel)) both}
+[data-activa=bateria] .capa.bateria{animation:var(--flota),aro calc(.8s/var(--vel)) linear both}
 @keyframes cargar{0%{transform:scaleY(.1);fill:#e5484d;opacity:1}45%{fill:#f2a33c}100%{transform:scaleY(1);fill:#3fbf74;opacity:1}}
 @keyframes rayo{0%{fill:#ffb3b5;transform:scale(1)}50%{transform:scale(1.12)}100%{fill:#fff;transform:scale(1.25)}}
 @keyframes destello{0%{opacity:0;transform:translateZ(1px) scale(1)}25%{opacity:1}100%{opacity:0;transform:translateZ(1px) scale(1.55)}}
@@ -461,7 +472,7 @@ body.adm .prod[data-prod]:hover{outline:2px solid var(--acento);outline-offset:8
 @keyframes enchufa{0%{opacity:0;transform:translateY(90px)}40%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes corriente{0%{opacity:1;stroke-dasharray:0 200}100%{opacity:1;stroke-dasharray:100 200}}
 @keyframes prende{0%{opacity:0}50%{opacity:1}100%{opacity:.8}}
-@media (prefers-reduced-motion:reduce){.despiece *{animation:none!important}[data-activa=bateria] .nivel{opacity:1;transform:none;fill:#3fbf74}}
+.quieto .despiece *{animation:none!important}.quieto [data-activa=bateria] .nivel{opacity:1;transform:none;fill:#3fbf74}
 
 @media (min-width:861px){.cot-pasos{padding-bottom:110px}.mascota{height:150px}}
 

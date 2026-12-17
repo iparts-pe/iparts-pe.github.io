@@ -73,7 +73,8 @@ const DEF = {
   "seo_d_tienda": "Catálogo de cargadores rápidos, cables, baterías externas y repuestos para iPhone y Galaxy. Filtra por tu modelo, revisa el stock y pide por WhatsApp.",
   "seo_t_contacto": "Contacto y atención a domicilio en Lima | iParts.pe",
   "seo_d_contacto": "Escríbenos por WhatsApp para reparar tu iPhone o Galaxy a domicilio en Surco, La Molina, San Borja, San Miguel, San Isidro y Miraflores.",
-  "moto": "SI"
+  "moto": "SI",
+  "animaciones": "SI"
  },
  "faq": [
   {
@@ -146,7 +147,14 @@ function num(v) {
   return +t;
 }
 const soles = n => "S/ " + n.toLocaleString("es-PE", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Animaciones: se ven siempre, aunque Windows o el celular tengan apagados los efectos (se cambia en el panel, Diseño).
+   El visitante puede pausarlas con el enlace del pie de página; su elección queda guardada en su equipo */
+const reduce = (() => {
+  let mov, siempre = "SI";
+  try { mov = localStorage.getItem("ip_mov"); siempre = JSON.parse(localStorage.getItem("iparts_datos_v1")).config.animaciones ?? "SI"; } catch (e) {}
+  return mov === "no" || mov !== "si" && !/^s/i.test(siempre) && matchMedia("(prefers-reduced-motion: reduce)").matches;
+})();
+document.documentElement.classList.toggle("quieto", reduce);
 const vel = () => Math.min(2, Math.max(.4, +D.config.velocidad || .8));
 function fundido(el, cambiar) {           // cambia un bloque con un fundido, sin saltos
   if (!el || !el.animate) return cambiar();
@@ -700,12 +708,14 @@ let panel;
 function abrirPanel() {
   if (window.IP_PANEL) return window.IP_PANEL.pedir();
   if (panel) return;
-  panel = document.createElement("script"); panel.src = "admin.js?v=2"; panel.onload = () => window.IP_PANEL.pedir(); panel.onerror = () => { panel.remove(); panel = null; }; document.body.append(panel);
+  panel = document.createElement("script"); panel.src = "admin.js?v=4"; panel.onload = () => window.IP_PANEL.pedir(); panel.onerror = () => { panel.remove(); panel = null; }; document.body.append(panel);
 }
 window.IP = { API_URL, DEF, $, $$, esc, copia, slug, ss, ls, num, si, lista, urlImg, fotosDe, CACHE, BASE, PAG, traer, poner, normalizar, pintar, modelosVis,
   get D() { return D; }, set D(v) { D = v; }, get versiones() { return versiones; }, set versiones(v) { versiones = v; }, get estado() { return estado; }, enlaceProd, prodVis, recargar() { cargarInicial(); pintar(); actualizar(); } };
 /* En celular el globo de WhatsApp no tapa los precios del celular desarmado */
 if ($("despiece") && "IntersectionObserver" in window) new IntersectionObserver(e => document.body.classList.toggle("sin-globo", e[0].isIntersecting), { threshold: .15 }).observe($("despiece"));
+$("movBtn").textContent = reduce ? "Activar animaciones" : "Pausar animaciones";
+$("movBtn").onclick = () => { ls.set("ip_mov", reduce ? "si" : "no"); location.reload(); };
 let toques = 0, tt;
 $("secreto").onclick = () => { toques++; clearTimeout(tt); tt = setTimeout(() => toques = 0, 900); if (toques === 3) { toques = 0; abrirPanel(); } };
 addEventListener("hashchange", () => { if (location.hash === "#admin") abrirPanel(); });
