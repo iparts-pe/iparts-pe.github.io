@@ -100,7 +100,10 @@ select{appearance:none;padding-right:44px;background:var(--hondo) url("data:imag
 .pieza:hover::after,.pieza:focus-visible::after{background:var(--acento)}
 .anima .pieza{animation:aparecer calc(.8s/var(--vel)) ease-out calc(2s/var(--vel)) both,var(--flota)}
 /* Flotar: cada pieza sube y baja unos milímetros a su propio ritmo; su etiqueta la acompaña */
-.despiece{--flota:none}
+.despiece{--flota:none;--fu:var(--u)}
+/* En celular el dibujo es más chico: el flotado se mantiene visible (1,5–2 mm) */
+@media (max-width:860px){.despiece{--fu:1.05px}}
+@media (max-width:370px){.despiece{--fu:.8px}}
 .anima :is(.capa,.pieza){--flota:flota calc(var(--seg)/var(--vel)) cubic-bezier(.37,0,.63,1) calc(2.2s/var(--vel)) infinite alternate}
 .anima .capa{animation:var(--flota)}
 :is(.capa.pantalla,.pieza[data-ver=pantalla]){--alto:13;--giro:.7deg;--seg:2.3s}
@@ -108,8 +111,8 @@ select{appearance:none;padding-right:44px;background:var(--hondo) url("data:imag
 :is(.capa.marco,.pieza[data-ver=camara],.pieza[data-ver=puerto]){--alto:-8;--giro:-.5deg;--seg:2.7s}
 :is(.capa.tapa,.pieza[data-ver=tapa]){--alto:-12;--giro:.7deg;--seg:2.1s}
 @keyframes flota{to{translate:var(--mx,0px) var(--my,0px) var(--mz,0px);rotate:var(--mr,0deg)}}
-.capa{--mz:calc(var(--alto)*var(--u));--mr:var(--giro)}
-.pieza{--my:calc(var(--alto)*-.866*var(--u))}
+.capa{--mz:calc(var(--alto)*var(--fu));--mr:var(--giro)}
+.pieza{--my:calc(var(--alto)*-.866*var(--fu))}
 @keyframes aparecer{from{opacity:0}}
 
 /* Pasos */
@@ -480,7 +483,7 @@ body.adm .prod[data-prod]:hover{outline:2px solid var(--acento);outline-offset:8
 .eje{pointer-events:none}
 .pieza{z-index:2}
 @media (max-width:860px){.wsp{transition:opacity .3s}.sin-globo .wsp{opacity:0;pointer-events:none}}
-@media (max-width:350px){.despiece{--u:.5px}.pieza span{font-size:.8125rem}}
+@media (max-width:350px){.despiece{--u:.5px;--fu:.55px}.pieza span{font-size:.8125rem}}
 @media (max-width:860px){.barras{grid-template-columns:1fr;gap:18px}}
 
 /* ============ Moto de delivery en la barra superior ============ */
